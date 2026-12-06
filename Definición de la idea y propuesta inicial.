@@ -1,0 +1,3 @@
+Idea del proyecto
+El proyecto consiste en desarrollar un radar de velocidad capaz de medir la velocidad de forma precisa, mostrarla y almacenar los datos obtenidos, pensando en la Dirección de Tráfico como destinatario o beneficiario final.
+En tu planteamiento inicial apuntas a funciones clave como:   Medir la velocidad de manera precisa y detectar velocidades inadecuadas.Guardar o registrar los datos obtenidos y tomar una fotografía al detectar una infracción o paso.Mostrar información visualmente (como la velocidad).

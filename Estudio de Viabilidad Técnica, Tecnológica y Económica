@@ -1,1 +1,203 @@
+Estudio de Viabilidad Técnica, Tecnológica y Económica 
+ Radar de Velocidad 
+
+Estudio de Viabilidad Técnica, Tecnológica y Económica
+Radar de Velocidad
+1. Introducción y Planteamiento de la Actividad
+2. Análisis Comparativo de Alternativas Tecnológicas
+Alternativa A: Componentes Discretos IR + Arduino Uno R3 (Opción Seleccionada)
+Alternativa B: Módulos Comerciales de Ranura FC-03 (LM393) + Arduino Uno R3
+Alternativa C: Sensor de Ultrasonidos HC-SR04 + Microcontrolador ESP32
+3. Matriz Comparativa y Cuadro Sintético de Pros y Contras
+Matriz Comparativa de Prestaciones y Especificaciones
+Cuadro Sintético de Ventajas e Inconvenientes
+Alternativa A: Componentes Discretos IR + Arduino Uno R3 (Seleccionada)
+Alternativa B: Módulos de Ranura FC-03 + Arduino Uno R3
+Alternativa C: Sensor Ultrasónico HC-SR04 + ESP32
+4. Estudio de Disponibilidad de Componentes y Estimación Económica (BOM)
+Disponibilidad Comercial y Cadena de Suministro
+Lista de Materiales (BOM) y Presupuesto del Prototipo
+5. Verificación de Equipamiento e Instrumental de Laboratorio
+6. Justificación Razonada de la Elección Tecnológica
+
+
+1. Introducción y Planteamiento de la Actividad
+En la Práctica 1 se planteó la necesidad de diseñar e implementar un prototipo funcional de Radar de Velocidad y Sistema de Telemetría, capaz de calcular la velocidad lineal de objetos que atraviesan un tramo de prueba de 10 cm de longitud. El sistema utiliza una placa Arduino Uno R3, dos parejas de sensores ópticos e infrarrojos y un módulo de pantalla LCD 16x2 I2C para mostrar la velocidad calculada y el tiempo empleado. Además, incorpora un indicador visual de estado mediante un LED verde (para velocidad adecuada, igual o inferior a 1,8KM/h) y un LED rojo (para velocidad no adecuada o exceso).
+El propósito de esta Práctica 2 es elaborar el Informe de Viabilidad Técnica, Tecnológica y Económica para justificar la solución seleccionada frente a otras alternativas del mercado. En las siguientes secciones se analizan tres opciones tecnológicas, evaluando la disponibilidad de componentes en distribuidores comerciales (Mouser, Farnell, RS Components), la estimación de costes de la lista de materiales (BOM), la facilidad de montaje en protoboard o en diseño de placa PCB.
+
+2. Análisis Comparativo de Alternativas Tecnológicas
+Para resolver la captación de paso y la medición temporal se han investigado tres arquitecturas electrónicas distintas:
+Alternativa A: Componentes Discretos IR + Arduino Uno R3 (Opción Seleccionada)
+Esta alternativa utiliza componentes infrarrojos individuales de 5 mm montados sobre la protoboard. En la parte emisora se emplean dos diodos LED infrarrojos transparentes (PT334-6C, con longitud de onda de 850nm) alimentados a +5V mediante resistencias limitadoras de 68 . En la parte receptora se utilizan dos fototransistores de cápsula oscura (L-53P3C), cada uno montado en divisor de tensión con una resistencia de 220  conectada a +5V.
+La toma de señal se realiza directamente desde el nodo intermedio entre el fototransistor y la resistencia hacia los pines digitales 2 (INT0) y 3 (INT1) de la placa Arduino Uno R3. La captura de tiempo se gestiona mediante interrupciones externas por hardware (attachInterrupt) al detectar el flanco de bajada (FALLING), obteniendo las marcas temporales en microsegundos con la función micros(). La visualización se realiza a través de una pantalla LCD 16x2 I2C (dirección 0x27) conectada a los pines A4 (SDA) y A5 (SCL), junto con dos LEDs de señalización (220 ) en los pines digitales 4 (Verde) y 5 (Rojo).
+Alternativa B: Módulos Comerciales de Ranura FC-03 (LM393) + Arduino Uno R3
+Esta variante sustituye la pareja de componentes discretos por dos módulos sensores de herradura o ranura plástica en "U" (módulo FC-03). Cada módulo integra el diodo emisor y el fototransistor alineados a una distancia fija de 5 mm e incluye un circuito integrado comparador LM393 con potenciómetro para regular el umbral de disparo y entregar una salida digital D0 (0V/5V) acondicionada. La señal digital se conecta directamente a los pines 2 y 3 del Arduino Uno, manteniendo la misma pantalla LCD 16x2 I2C y los LEDs de señalización.
+Alternativa C: Sensor de Ultrasonidos HC-SR04 + Microcontrolador ESP32-CAM
+Esta propuesta cambia el principio óptico por la medición de distancia por tiempo de vuelo (Time-of-Flight) mediante ultrasonidos a 40kHz empleando un módulo HC-SR04. Como unidad de control se utiliza una tarjeta ESP32 NodeMCU-32S (microcontrolador de 32 bits a 240 MHz). En lugar de dos puntos de corte fijos, el sensor mide continuamente la distancia al objeto que se aproxima y la tarjeta calcula la velocidad por derivación temporal (x/t) en un bucle periódico, mostrando los resultados en una pantalla OLED de 0,96" (12864) I2C.
+3. Matriz Comparativa y Cuadro Sintético de Pros y Contras
+Matriz Comparativa de Prestaciones y Especificaciones
+Para evaluar la viabilidad de cada propuesta se analizan las especificaciones técnicas principales en la siguiente matriz comparativa:
+Criterio Técnico
+Alternativa A (IR Discreto + Arduino)
+Alternativa B (Módulos FC-03 + Arduino)
+Alternativa C (HC-SR04 + ESP32-CAM)
+Principio Físico
+Barrera óptica infrarroja (850nm)
+Barrera óptica en ranura fija ("U")
+Tiempo de vuelo ultrasónico (40kHz)
+Arquitectura de Control
+ATmega328P (16MHz, 8 bits)
+ATmega328P (16MHz, 8 bits)
+ESP32 Dual-Core (240MHz, 32 bits)
+Tensión de Alimentación
+5VDC
+5VDC
+3,3VDC / 5VDC
+Consumo Eléctrico Aprox.
+65mA
+85mA
+160mA
+Captura de Datos
+Interrupciones Hardware (INT0/INT1)
+Interrupciones Hardware (INT0/INT1)
+Muestreo por temporizador (Polling)
+Resolución Temporal
+(función micros())
+(función micros())
+10ms-50ms (eco ultrasonidos)
+Tiempo de Respuesta Sensor
+(datasheet L-53P3C)
+(salida comparador LM393)
+Precisión de distancia 3mm
+Montaje y Ajuste Físico
+Ajuste manual en protoboard
+Ranura rígida prealineada de 5 mm
+Posicionamiento frontal sin barrera
+Valor Didáctico
+Alto (divisor de tensión y fototransistor)
+Medio (circuito cerrado tipo módulo)
+Alto (procesamiento de señal)
+Presupuesto Total BOM
+14,20 €
+17,50 €
+24,80 €
+
+
+Cuadro Sintético de Ventajas e Inconvenientes
+El análisis destaca las fortalezas y puntos débiles de cada solución tecnológica:
+Alternativa A: Componentes Discretos IR + Arduino Uno R3 (Seleccionada)
+Ventajas:
+Permite comprender y practicar el diseño de circuitos analógicos básicos (divisores de tensión y conmutación de fototransistores en corte y saturación).
+Permite libertad total para fijar la distancia de tramo a 10 cm o adaptarla a otras longitudes.
+Captura de tiempo exacta con interrupciones de hardware (attachInterrupt) y consumo eléctrico muy bajo.
+Opción de menor coste económico y máxima disponibilidad de repuestos en el taller.
+Inconvenientes:
+Requiere alinear con cuidado los diodos de 5 mm en la protoboard.
+Puede sufrir interferencias si recibe luz solar directa o luz ambiental muy intensa.
+Alternativa B: Módulos de Ranura FC-03 + Arduino Uno R3
+Ventajas:
+El emisor y el receptor vienen alineados de fábrica dentro de una carcasa plástica rígida.
+Incluye el comparador LM393 con potenciómetro para regular el nivel digital de disparo.
+Inconvenientes:
+La ranura fija de 5 mm limita el tamaño de los objetos que pueden cruzar el sensor.
+Ligeramente más cara y oculta la electrónica básica del sensor al comportarse como un módulo cerrado.
+Alternativa C: Sensor Ultrasónico HC-SR04 + ESP32
+Ventajas:
+Mide la velocidad en trayectoria continua sin necesidad de cruzar dos puntos de control.
+El microcontrolador ESP32 aporta mayor potencia de cálculo y conectividad Wi-Fi/Bluetooth.
+Inconvenientes:
+Pierde precisión al medir objetos pequeños, con superficies inclinadas o en movimiento rápido.
+Mayor consumo eléctrico y complejidad de código al requerir filtros para el ruido de distancia.
+Presupuesto significativamente más elevado.
+
+
+4. Estudio de disponibilidad de componentes y estimación económica (BOM)
+Para valorar el coste de la Alternativa C he partido de una placa ESP32 DevKit V1, que trabaja con un microcontrolador de 32 bits, y de dos módulos de ultrasonidos HC-SR04. He comparado precios y stock en los distribuidores habituales (RS Components, Farnell, Mouser) y en proveedores locales.
+En esta alternativa la velocidad se obtiene a partir de ráfagas de ultrasonidos a 40 kHz. Se puede medir el tiempo que tarda el eco en volver a cada sensor, con dos puntos de control, o bien calcular cuánto cambia la posición del objeto con el tiempo. Más abajo está la lista de materiales (BOM) estimada para montar una unidad del prototipo.
+Tabla 4.1: Presupuesto detallado de materiales (BOM), Alternativa C
+Componente / Descripción
+Referencia / Modelo
+Distribuidor
+Cant.
+Precio unit. (€)
+Coste total (€)
+Placa microcontroladora (32 bits, doble núcleo a 240 MHz, Wi-Fi/BT)
+ESP32 DevKit V1 (ESP-WROOM-32)
+RS Components / Mouser
+1
+7,50 €
+7,50 €
+Módulo sensor de distancia por ultrasonidos (40 kHz, 2 cm a 400 cm)
+HC-SR04 (o versión HC-SR04P 3,3 V/5 V)
+Farnell / Tienda local
+2
+2,20 €
+4,40 €
+Pantalla LCD 16x2 con mochila I2C (dirección 0x27)
+LCD 1602 + interfaz PCF8574
+RS Components / Mouser
+1
+4,10 €
+4,10 €
+LED verde 5 mm (velocidad adecuada)
+LED verde estándar 5 mm
+Farnell / Almacén del taller
+1
+0,15 €
+0,15 €
+LED rojo 5 mm (exceso de velocidad)
+LED rojo estándar 5 mm
+Farnell / Almacén del taller
+1
+0,15 €
+0,15 €
+Buzzer piezoeléctrico pasivo (alerta acústica)
+Buzzer 5 V DC
+RS Components / Taller
+1
+0,60 €
+0,60 €
+Resistencias de carbono de 220 Ω (limitan la corriente de los LED)
+CFR-25JB-52-220R (1/4 W)
+Farnell / Taller
+3
+0,05 €
+0,15 €
+Resistencias de carbono de 1 kΩ y 2,2 kΩ (divisor de tensión de 5 V a 3,3 V en Echo)
+CFR-25JB 
+Farnell / Taller
+4
+0,05 €
+0,20 €
+Placa de pruebas protoboard (830 puntos)
+MB-102
+RS Components
+1
+3,50 €
+3,50 €
+Cables jumper de conexión (M-M / M-H)
+Cables Dupont de 20 cm
+RS Components / Taller
+1 kit
+2,50 €
+2,50 €
+Cable micro-USB (alimentación y programación del ESP32)
+Cable USB-A a micro-USB de 1 m
+Almacén del taller
+1
+1,50 €
+1,50 €
+COSTE TOTAL:
+24,75 €
+
+
+5. Justificación razonada de la elección tecnológica (Alternativa C: ESP32 + ultrasonidos)
+Para justificar técnicamente la Alternativa C en el sistema de telemetría y radar de velocidad, he analizado tanto sus ventajas como las limitaciones físicas que he visto en el banco de pruebas del laboratorio.
+Ventajas técnicas y prestaciones del ESP32
+Velocidad de procesamiento e interrupciones. El ESP32 funciona a 240 MHz y tiene doble núcleo. Gracias a eso puede hacer cálculos y medir tiempos mucho más rápido que el ATmega328P de la placa Arduino tradicional, que va a 16 MHz.
+Conectividad IoT y nube. Su mayor ventaja sobre las otras opciones es que lleva Wi-Fi y Bluetooth integrados de serie. El radar no tendría que limitarse a mostrar la velocidad en la pantalla LCD: también podría mandar en tiempo real las infracciones, con fecha y hora, a un servidor web o a una base de datos en la nube. Esto encaja con la industria 4.0 y con los objetivos de desarrollo sostenible relacionados con la monitorización remota del tráfico.
+Inconvenientes y retos del sensor de ultrasonidos (HC-SR04)
+Tiempo de respuesta y emisión acústica. El HC-SR04 calcula la distancia emitiendo ráfagas de sonido a 40 kHz y esperando a que vuelva el eco por el pin Echo. Cada medida tarda varios milisegundos, porque la velocidad del sonido en el aire es de unos 343 m/s. Si lo que queremos medir es un objeto pequeño que pasa muy rápido por un tramo corto de 10 cm, este sensor tiene bastante más latencia que la pareja de infrarrojos, que responde en unos 50 µs.
+Cono de dispersión y falsos rebotes. El haz de ultrasonidos se abre en un cono de unos 15°. En una pista de laboratorio tan pequeña el eco puede rebotar en las paredes del circuito o en la propia protoboard y dar lecturas erróneas si no aislamos bien el montaje.
+Incompatibilidad de tensiones (5 V frente a 3,3 V). El HC-SR04 estándar se alimenta a 5 V y la señal de Hecho también sale a 5 V. Los pines GPIO del ESP32 trabajan solo a 3,3 V, así que hay que poner un divisor de tensión con resistencias (1 kΩ y 2,2 kΩ) en la patilla de Hecho para no dañar la entrada del microcontrolador. Esto complica un poco el cableado en la protoboard.
 
